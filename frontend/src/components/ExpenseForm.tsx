@@ -44,6 +44,10 @@ export function ExpenseForm({
     label: category,
   }));
 
+  const setInvalidDateMessage = (e: React.FocusEvent<HTMLInputElement>, value: string = "") => {
+    e.target.setCustomValidity(value);
+  }
+
   return (
     <form onSubmit={handleSubmit} style={formStyle}>
       <TextField
@@ -83,10 +87,21 @@ export function ExpenseForm({
         label="Date"
         type="date"
         value={formData.date}
-        onChange={(e) => handleChange("date", e.target.value)}
+        onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
+          // i cleared the custom validity error message when user selects a date because of this scenario
+          // user selects a future date, shows an error message which is ok
+          // selecting a valid date again, error message still shows
+          // so i have to clear the custom validity message to proceed form submission
+          setInvalidDateMessage(e)
+          handleChange("date", e.target.value);
+        }}
         error={errors.date}
         fullWidth
         required
+        // prevent selecting future dates
+        max={new Date().toISOString().split("T")[0]}
+        // custom message for date validation error
+        onInvalid={(e: React.ChangeEvent<HTMLInputElement>) => setInvalidDateMessage(e, "Future dates are not allowed, please select a valid date.")}
       />
 
       <div style={buttonGroupStyle}>
