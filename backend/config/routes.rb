@@ -13,7 +13,8 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   namespace :api do
-    resources :categories, only: [ :index ]
+    # added create to allow creation of new categories
+    resources :categories, only: [ :index, :create ]
     resources :expenses, only: [ :index, :create, :update, :destroy ]
   end
 end
